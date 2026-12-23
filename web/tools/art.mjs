@@ -1,0 +1,7 @@
+// Rebuild every Blender model, texture and sound: node tools/art.mjs [models|audio]   (BLENDER / PYTHON env override the paths)
+import { spawn } from 'node:child_process'; import path from 'node:path';
+const art = path.resolve(import.meta.dirname, '../../art'), B = process.env.BLENDER || 'D:/Blender/blender.exe', P = process.env.PYTHON || 'python', what = process.argv[2];
+const run = (cmd, args) => new Promise((ok, no) => { let out = ''; const p = spawn(cmd, args, { cwd: art }); p.stdout.on('data', d => (out += d)); p.stderr.on('data', d => (out += d)); p.on('error', no); p.on('close', () => { const l = out.split('\n').filter(x => /^EXPORT|Error|Traceback/.test(x) && !/HIP/.test(x)); console.log(l.join('\n')); /Traceback/.test(out) ? no(new Error(args.join(' ') + '\n' + out.slice(-800))) : ok(); }); });
+const bl = (f, ...a) => run(B, ['-b', '--factory-startup', '-P', f, '--', ...a]);
+if (what !== 'audio') { await run(P, ['textures.py']); await Promise.all([bl('karts.py'), bl('drivers.py', 'huo', 'tuan', 'kiki'), bl('drivers.py', 'lei', 'zhuang', 'luna')]); await Promise.all([bl('props.py', 'nature', 'items'), bl('props.py', 'rocks', 'city'), bl('props.py', 'houses'), bl('props.py', 'track')]); await run(process.execPath, [path.resolve(import.meta.dirname, 'pack.mjs')]); }
+if (what !== 'models') await Promise.all(['menu', 'forest', 'snow', 'city', 'sfx'].map(s => run(P, ['audio.py', s])));

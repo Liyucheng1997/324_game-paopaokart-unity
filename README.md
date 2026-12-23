@@ -1,38 +1,51 @@
-# 跑跑卡丁车 / QQ飞车风格赛车
+# 泡泡卡丁车
 
-Unity 6000.6.0f1 街机赛车项目，场景、精细卡丁车、车手、赛道和特效在运行时程序化生成。
+打开网页就能玩的漂移卡丁车：Blender 建模，three.js 渲染，物理、AI、音乐全部自己写。
 
-## 开始游玩
+在线游玩：<https://liyucheng1997.github.io/324_game-paopaokart-unity/>
 
-用 Unity 打开项目，打开 `Assets/KartGame/Scenes/RaceTrack.unity` 并点击 Play。主菜单可以选择赛道、车辆、配色、竞速/道具模式、难度和圈数。
+## 操作
 
 | 按键 | 功能 |
 | --- | --- |
-| WASD / 方向键 | 加速、刹车/倒车、转向 |
-| Shift + 方向 | 漂移蓄气；反打方向结束漂移 |
-| Ctrl | 竞速赛释放氮气；道具赛使用前一个道具 |
-| 松开后重新按 W / ↑ | 漂移结束或落地后的小喷；倒计时结束附近按下可触发起步加速 |
-| R | 回到赛道（比赛中） |
-| Esc | 暂停、继续、重新比赛或返回菜单 |
-| Enter | 主菜单开始比赛 |
+| `↑ ↓ ← →` / `WASD` | 加速、刹车/倒车、转向 |
+| `Shift`（或 `J`）+ 方向 | 漂移，漂得越横集气越快 |
+| 松开漂移后，松一下再按 `↑` / `W` | 小喷；3 秒内接上就是连喷 |
+| `空格`（或 `Ctrl` / `K` / `X`） | 竞速赛放氮气，道具赛用道具 |
+| 空中点一下 `Shift` | 空中特技，落地有加速 |
+| `R` 复位　`C` 切换视角　`V` 看后方　`Esc` 暂停 | |
 
-## 已实现内容
+用 WASD 时放氮气请按空格：浏览器里 `Ctrl+W` 会关掉标签页。支持 Xbox 类手柄和触屏。
 
-- 两条立体赛道：森林村庄、雪山谷地；包含坡道、倾斜弯道、桥梁、隧道、跳台、加速带。
-- 四款有不同驾驶参数的程序化卡丁车、八套配色，以及车手、转动轮胎和车辆动态姿态。
-- 六车比赛，三档 AI 难度，1/2/3/5 圈选择；AI 赛车线、漂移、小喷、氮气、超车和脱困。
-- 竞速赛：漂移进度持续保留，满槽储存一瓶氮气，最多两瓶。
-- 道具赛：双槽道具、加速器、导弹、水弹、香蕉、护盾、磁铁，AI 会拾取并使用道具。
-- 起步灯、镜头巡场、排名、圈速、小地图、逆行提示、复位、完赛结算和本地最佳成绩。
-- 程序化引擎声、漂移/加速声、音乐、轮胎印、烟雾、火花与喷焰。
-- HDR 高亮压缩、轻量泛光、速度模糊和暗角；主菜单与比赛共用曝光处理。
+### 进阶
 
-## 开发与构建
+- **完美起步**：GO 亮起的瞬间按下油门。
+- **CW 喷**：氮气和小喷叠着放，极速更高。
+- **反向甩尾**：漂移中松开 `Shift`，按反方向时再按 `Shift`，直接切到另一侧，适合 S 弯。
+- **尾流**：紧跟前车约一秒，会得到额外速度。
 
-`KartGame → Build Race Scene` 重建入口场景；`KartGame → Quick Race (Play)` 直接测试比赛。赛道和材质不再依赖旧的 Generated 资源。
+## 内容
 
-运行时脚本位于 `Assets/KartGame/Scripts/` 的 Core、Kart、Track、Items、Race、UI 子目录；着色器位于 `Assets/KartGame/Shaders/`。
+- 3 张赛道：森林小镇（湖桥、隧道、飞坡）、雪山谷地（夕阳、冰洞）、霓虹都市（雨夜、高架）。
+- 4 辆车、6 位车手、8 套涂装；车手会打方向、看弯、眨眼、庆祝。
+- 竞速赛与道具赛，三档难度，1/2/3/5 圈，本地最佳成绩。
 
-WebGL 导出入口为 `KartGame.Editor.PagesBuild.Build`，输出到 `Builds/WebGL`，自动包含运行时着色器。`docs/` 已更新为新版网页导出；本地预览可运行 `python -m http.server 8765 --directory docs`，打开 http://127.0.0.1:8765。在线游玩：[GitHub Pages](https://liyucheng1997.github.io/324_game-paopaokart-unity/)。当前版本：v1.1。
+## 开发
 
-旧 Kenney Car Kit 资源保留在 `Assets/KartGame/Kenney/`，许可证为 CC0；新版车辆使用程序化模型。
+```powershell
+cd web; npm install; npm run dev
+```
+
+| 命令（在 `web/` 下） | 作用 |
+| --- | --- |
+| `npm run build` | 类型检查并构建到 `docs/`（GitHub Pages 目录） |
+| `npm run sim` | 命令行跑 6 场 AI 比赛和操控数据探针 |
+| `npm run test:walls` / `test:pace` | 乱漂撞墙恢复测试 / 各难度圈速 |
+| `npm run art` | 用 Blender 和 Python 重新生成全部模型、贴图、音频 |
+
+- `web/src/sim` 物理、AI、比赛规则（不依赖渲染，可在 Node 里跑）；`track` 赛道与场景；`render` 材质、天空、后期、特效、镜头；`ui` 界面。
+- `art/` Blender 建模脚本（`karts.py`、`drivers.py`、`props.py`）和音频合成 `audio.py`。
+
+`Assets/`、`Packages/`、`ProjectSettings/` 是旧的 Unity 版本（v1.1），已停止维护，仅留作参考。
+
+字体：得意黑 Smiley Sans（SIL OFL 1.1）。

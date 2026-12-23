@@ -1,16 +1,15 @@
 # 开发约定
 
-Unity 6000.6.0f1，编辑器位于 `F:\Unity\Editor\6000.6.0f1\Editor\Unity.exe`。
+游戏在 `web/`（three.js + TypeScript + Vite），模型在 `art/`（Blender 脚本）。**不再使用 Unity**；`Assets/`、`Packages/`、`ProjectSettings/` 是停止维护的旧版，不要改。
 
-- 当前是新版运行时生成架构。`TrackBuilder.BuildScene` 创建仅含相机、太阳和 GameBootstrap 的入口场景；不要恢复旧的序列化赛道或已移除的根目录脚本。
-- Scripts 子目录：Core（网格/纹理/音效）、Kart（模型/物理/AI/特效）、Track（赛道/环境）、Items、Race、UI。
-- 车辆碰撞体零摩擦，抓地和漂移由脚本实现。新版车辆使用球体+车身碰撞体，路面有网格碰撞以支持坡道与倾斜弯道。
-- 漂移攒气持续保留，最多两瓶；Ctrl 使用氮气或道具。松开再按油门可在漂移结束/落地后的窗口触发小喷。
-- `KartController.SetupItems` 必须双向绑定道具组件；AddComponent 时 Awake 立即执行，不能依赖组件添加顺序获取车主。
-- 菜单与比赛相机共用 PostFX，HDR 输出须经过高亮压缩。不要直接输出 HDR + 泛光到显示缓冲区。
-- 运行时材质用 Shader.Find，构建前必须调用 TrackBuilder.IncludeRuntimeShaders。
-- 比赛记录按赛道、模式和圈数分别存储。
-- `Application.runInBackground = true` 保持失焦时模拟运行。
-- Unity MCP 桥接状态：`C:\Users\liyuc\.unity-mcp\unity-mcp-status-*.json`；项目提供 `Tools/unity_call.py`（stdio MCP）和 `Tools/unity_direct.py`（本机 6400 端口直接桥接），后者支持 `{"code_file":"路径"}` 读取 execute_code 代码文件。
-- `KartGame → Build Race Scene` 重建入口；`KartGame → Quick Race (Play)` 快速测试。
-- WebGL 构建入口 `KartGame.Editor.PagesBuild.Build`，输出 `Builds/WebGL`，无压缩适配 GitHub Pages。
+- Blender 5.0.1 在 `D:\Blender\blender.exe`，一律无界面运行：`blender -b --factory-startup -P art/karts.py -- [名字] [p]`，加 `p` 会在 `art/out/` 出预览图。原始 glb 输出到 `art/out/glb`（不入库），`web/tools/pack.mjs` 压缩到 `web/public/models`。
+- Blender 里车头朝 -Y，导出后在 three.js 里车头朝 +Z，**右侧是 -X**；`steer` 正值为右转，右转时 `yaw` 减小。
+- 材质按名字识别（`Paint`、`Paint2`、`Tail`、`Glass`、`Face`、`Leaf`、`Needle`…），`render/materials.ts` 把同一物体合并成一次绘制，颜色在顶点色里，粗糙/金属/发光/涂装槽在 `aM`。
+- 烘焙 AO 时必须隐藏表情贴片，否则脸会变黑。
+- `sim/` 不能引用渲染或 DOM，要保证 `npm run sim` 能在 Node 里跑；固定步长 120 Hz，画面用 `prevPos`/`pos` 插值。
+- 漂移模型：车头朝向（`yaw`）和行进方向（`course`）分开，`slip` 是夹角。玩家和 AI 用同一套物理，难度只调 AI 的 `speedMul` 和技术水平。
+- 改手感后跑 `npm run sim`、`npm run test:walls`、`npm run test:pace`。
+- 浏览器调试：网址参数 `?race&auto&track=0..2&mode=speed|item&kart=&driver=&color=&laps=&seed=`；控制台 `game.skip(秒, g => 条件)` 可快进到某个瞬间。面板不可见时浏览器会停掉动画帧，不要据此判断帧率。
+- HUD 不要用 `backdrop-filter`，每帧重新模糊画布非常耗时。
+- 着色器里 `normalize`、`pow` 的输入要防零防负，NaN 会被泛光放大成黑白噪点。
+- 发布：`cd web; npm run build` 输出到 `docs/`，推送 main 后由 GitHub Actions 部署到 Pages。

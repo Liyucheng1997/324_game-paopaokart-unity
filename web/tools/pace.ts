@@ -1,0 +1,3 @@
+// lap pace by difficulty, one race each
+import { Track } from '../src/track/track.ts'; import { TRACKS } from '../src/track/tracks.ts'; import { Race } from '../src/sim/race.ts';
+for (const d of TRACKS) { const T = new Track(d); for (const diff of [0, 1, 2]) { const r = new Race({ track: T, mode: 'speed', laps: 2, difficulty: diff, kart: 0, driver: 0, color: 0, allAI: true, seed: 9 }); let t = 0; while (t < 150 && r.finished < 6) { r.step(1 / 120); t += 1 / 120; for (const k of r.karts) k.events.length = 0; r.events.length = 0; } const b = r.racers.map(x => x.best).sort(); console.log(d.id, ['轻松', '标准', '高手'][diff], '最快圈', b[0].toFixed(1), '最慢车最快圈', b[5].toFixed(1), '跑完', r.finished, 'wall', r.karts.map(k => k.stat.walls).join('/')); } }
